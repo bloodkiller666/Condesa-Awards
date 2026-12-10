@@ -6,13 +6,16 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import ClipModal from "@/components/ClipModal";
 import SubmissionModal from "@/components/SubmissionModal";
 import AlreadyVotedModal from "@/components/AlreadyVotedModal";
+import HighlightStrip, { highlightAsNominee } from "@/components/HighlightStrip";
 import { ArrowIcon, CheckIcon, PlayIcon, WarningIcon, CloseIcon } from "@/components/ui/Icons";
 import { submitVotes } from "@/app/actions/vote";
 import type { SubmitVotesResult } from "@/app/actions/vote";
-import type { CategoryWithNominees, Nominee } from "@/types";
+import type { CategoryWithNominees, Highlight, Nominee } from "@/types";
 
 interface VotingWizardProps {
   categories: CategoryWithNominees[];
+  /** Menciones honoríficas (se muestran, no se votan). */
+  highlights: Highlight[];
   /** Votos ya registrados del usuario (para preseleccionarlos). */
   userVotes: Record<string, string>;
   isAuthenticated: boolean;
@@ -35,6 +38,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  */
 export default function VotingWizard({
   categories,
+  highlights,
   userVotes,
   isAuthenticated,
   onAuthRequired
@@ -216,6 +220,9 @@ export default function VotingWizard({
   if (total === 0) return null;
 
   const selectionForCurrent = selectedVotes[currentCat.id];
+  const mention = highlights.find(
+    (h) => h.kind === "mention" && h.category_slug === currentCat.slug
+  );
 
   return (
     <section
@@ -416,7 +423,7 @@ export default function VotingWizard({
               </p>
             )}
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {currentCat.nominees.map((nom, i) => {
                 const isSelected = selectionForCurrent === nom.id;
                 return (
@@ -481,6 +488,20 @@ export default function VotingWizard({
                 );
               })}
             </div>
+
+            {mention && (
+              <HighlightStrip
+                highlight={mention}
+                note="No se vota"
+                className="nom-card mt-8"
+                onPlay={() =>
+                  setClip({
+                    nominee: highlightAsNominee(mention, currentCat.id),
+                    categoryName: `Mención honorífica · ${currentCat.name}`
+                  })
+                }
+              />
+            )}
           </div>
 
           {/* Navegación */}

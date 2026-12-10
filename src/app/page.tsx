@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { getCategoriesWithNominees, getCategoryResults, getVotingOpen, getUserVotes, hasUserVoted } from "@/lib/queries";
+import { getCategoriesWithNominees, getCategoryResults, getVotingOpen, getUserVotes, hasUserVoted, getHighlights } from "@/lib/queries";
 import MainApp from "@/components/MainApp";
 
 export const dynamic = "force-dynamic";
@@ -10,12 +10,13 @@ export default async function Home() {
     data: { user }
   } = await supabase.auth.getUser();
 
-  const [categories, results, votingOpen, userVotes, userHasVoted] = await Promise.all([
+  const [categories, results, votingOpen, userVotes, userHasVoted, highlights] = await Promise.all([
     getCategoriesWithNominees(),
     getCategoryResults(),
     getVotingOpen(),
     getUserVotes(),
-    hasUserVoted()
+    hasUserVoted(),
+    getHighlights()
   ]);
 
   return (
@@ -26,6 +27,8 @@ export default async function Home() {
       votingOpen={votingOpen}
       user={user}
       userHasVoted={userHasVoted}
+      // El clip del año es la sorpresa final: no llega al navegador mientras se vota.
+      highlights={votingOpen ? highlights.filter((h) => h.kind !== "clip_of_year") : highlights}
     />
   );
 }

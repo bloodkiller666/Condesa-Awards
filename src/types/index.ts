@@ -52,6 +52,15 @@ export interface CategoryResult {
  */
 export type ClipModalMode = "preview" | "winner";
 
+/** Clips que se muestran pero no se votan. */
+export interface Highlight {
+  kind: "mention" | "clip_of_year";
+  /** Categoría de la mención; null para el clip del año. */
+  category_slug: string | null;
+  title: string;
+  clip_url: string;
+}
+
 export interface CategoryWithNominees extends Category {
   nominees: Nominee[];
 }

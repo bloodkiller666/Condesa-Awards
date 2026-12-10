@@ -1,153 +1,117 @@
-import type { CategoryWithNominees, CategoryResult, Nominee } from "@/types";
+// Generado desde el Excel de clips. Es el respaldo que usa la web si la base de
+// datos no responde; la fuente real son las tablas de Supabase
+// (ver supabase/update-nominados-2026.sql, que comparte estos mismos IDs).
+import type { CategoryWithNominees, Highlight, Nominee } from "@/types";
+
+const clip = (slug: string) => `https://clips.twitch.tv/embed?clip=${slug}&parent=localhost`;
+
+type Entry = [id: string, name: string, slug: string];
+
+function category(
+  sort_order: number,
+  id: string,
+  slug: string,
+  name: string,
+  description: string,
+  icon: string,
+  entries: Entry[]
+): CategoryWithNominees {
+  const nominees: Nominee[] = entries.map(([nomineeId, nomineeName, clipSlug], i) => ({
+    id: nomineeId,
+    category_id: id,
+    name: nomineeName,
+    description: null,
+    image_url: null,
+    clip_url: clip(clipSlug),
+    clip_platform: "twitch",
+    sort_order: i + 1
+  }));
+  return { id, slug, name, description, icon, sort_order, nominees };
+}
 
 export const CATEGORIES: CategoryWithNominees[] = [
-  {
-    id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-    slug: "mejor-collab",
-    name: "Mejor Collab",
-    description: "La mejor colaboración de la temporada.",
-    sort_order: 1,
-    icon: "🤝",
-    nominees: [n("El dúo épico", "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "AffluentFrigidMoonOneHand-5SbjKbU2o7NGcmBx"), n("La unión inesperada", "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "twitch-clip-2"), n("Team-up legendario", "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "twitch-clip-3")]
-  },
-  {
-    id: "b2c3d4e5-f6a7-8901-bcde-f12345678901",
-    slug: "mejor-fuera-de-contexto",
-    name: "Mejor Fuera de Contexto",
-    description: "El momento que sin contexto no tiene sentido.",
-    sort_order: 2,
-    icon: "🤔",
-    nominees: [n("La frase suelta", "b2c3d4e5-f6a7-8901-bcde-f12345678901", "SpunkyHealthyRuffAMPTropPunch-kelhb6d4tODG5IGg"), n("El clip viral", "b2c3d4e5-f6a7-8901-bcde-f12345678901", "twitch-clip-2"), n("Sin explicación", "b2c3d4e5-f6a7-8901-bcde-f12345678901", "twitch-clip-3")]
-  },
-  {
-    id: "c3d4e5f6-a7b8-9012-cdef-123456789012",
-    slug: "mejor-grito",
-    name: "Mejor Grito",
-    description: "El grito más memorable del año.",
-    sort_order: 3,
-    icon: "😱",
-    nominees: [n("Grito de terror", "c3d4e5f6-a7b8-9012-cdef-123456789012", "PoisedEndearingCroissantTakeNRG-JzSkzSMstKsxxmXW"), n("Grito de victoria", "c3d4e5f6-a7b8-9012-cdef-123456789012", "twitch-clip-2"), n("Grito cósmico", "c3d4e5f6-a7b8-9012-cdef-123456789012", "twitch-clip-3")]
-  },
-  {
-    id: "d4e5f6a7-b8c9-0123-def0-234567890123",
-    slug: "momento-mas-esquizo",
-    name: "Momento más esquizo",
-    description: "Conspiraciones, monólogos y teorías.",
-    sort_order: 4,
-    icon: "🌀",
-    nominees: [n("La teoría imposible", "d4e5f6a7-b8c9-0123-def0-234567890123", "IncredulousShortCamelEleGiggle-4xIm-Dtqdba1E2bc"), n("Monólogo interior", "d4e5f6a7-b8c9-0123-def0-234567890123", "twitch-clip-2"), n("Conexión neuronal", "d4e5f6a7-b8c9-0123-def0-234567890123", "twitch-clip-3")]
-  },
-  {
-    id: "e5f6a7b8-c9d0-1234-ef01-345678901234",
-    slug: "momento-mas-cringe",
-    name: "Momento más cringe",
-    description: "El momento que duele de ver.",
-    sort_order: 5,
-    icon: "😬",
-    nominees: [n("Silencio incomodo", "e5f6a7b8-c9d0-1234-ef01-345678901234", "BreakablePeppyPenguinPlanking-WcC6juUDgZkbubo4"), n("El comentario", "e5f6a7b8-c9d0-1234-ef01-345678901234", "twitch-clip-2"), n("La situación", "e5f6a7b8-c9d0-1234-ef01-345678901234", "twitch-clip-3")]
-  },
-  {
-    id: "f6a7b8c9-d0e1-2345-f012-456789012345",
-    slug: "momento-mas-dislexico",
-    name: "Momento más disléxico",
-    description: "Leer es difícil.",
-    sort_order: 6,
-    icon: "🔤",
-    nominees: [n("Lectura confusa", "f6a7b8c9-d0e1-2345-f012-456789012345", "LongThoughtfulDragonfruitKeepo-ogTKeah4L0AeX1-u"), n("Palabra imposible", "f6a7b8c9-d0e1-2345-f012-456789012345", "twitch-clip-2"), n("El trabalenguas", "f6a7b8c9-d0e1-2345-f012-456789012345", "twitch-clip-3")]
-  },
-  {
-    id: "a7b8c9d0-e1f2-3456-0123-567890123456",
-    slug: "momento-mas-horny",
-    name: "Momento más horny",
-    description: "El momento más subido de tono.",
-    sort_order: 7,
-    icon: "🥵",
-    nominees: [n("El comentario picante", "a7b8c9d0-e1f2-3456-0123-567890123456", "EasyAverageWaspDendiFace-m_poAMVmqEXPCclb"), n("La mirada", "a7b8c9d0-e1f2-3456-0123-567890123456", "twitch-clip-2"), n("El doble sentido", "a7b8c9d0-e1f2-3456-0123-567890123456", "twitch-clip-3")]
-  },
-  {
-    id: "b8c9d0e1-f2a3-4567-1234-678901234567",
-    slug: "momento-mas-pepega",
-    name: "Momento más pepega",
-    description: "El fallo más gracioso.",
-    sort_order: 8,
-    icon: "🐸",
-    nominees: [n("El fallo clásico", "b8c9d0e1-f2a3-4567-1234-678901234567", "twitch-clip-1"), n("Botón equivocado", "b8c9d0e1-f2a3-4567-1234-678901234567", "twitch-clip-2"), n("La estrategia absurda", "b8c9d0e1-f2a3-4567-1234-678901234567", "twitch-clip-3")]
-  },
-  {
-    id: "c9d0e1f2-a3b4-5678-2345-789012345678",
-    slug: "momento-mas-pro",
-    name: "Momento más pro",
-    description: "El clutch más impresionante.",
-    sort_order: 9,
-    icon: "🎯",
-    nominees: [n("Clutch milagroso", "c9d0e1f2-a3b4-5678-2345-789012345678", "twitch-clip-1"), n("Movimiento perfecto", "c9d0e1f2-a3b4-5678-2345-789012345678", "twitch-clip-2"), n("La jugada imposible", "c9d0e1f2-a3b4-5678-2345-789012345678", "twitch-clip-3")]
-  },
-  {
-    id: "d0e1f2a3-b4c5-6789-3456-890123456789",
-    slug: "momento-mas-pront",
-    name: "Momento más pron't",
-    description: "El fallo épico inesperado.",
-    sort_order: 10,
-    icon: "💀",
-    nominees: [n("El desastre total", "d0e1f2a3-b4c5-6789-3456-890123456789", "twitch-clip-1"), n("La derrota épica", "d0e1f2a3-b4c5-6789-3456-890123456789", "twitch-clip-2"), n("Casi lo logra", "d0e1f2a3-b4c5-6789-3456-890123456789", "twitch-clip-3")]
-  },
-  {
-    id: "e1f2a3b4-c5d6-7890-4567-901234567890",
-    slug: "momento-mas-toxico",
-    name: "Momento más tóxico",
-    description: "El momento más tóxico de la comunidad.",
-    sort_order: 11,
-    icon: "☠️",
-    nominees: [n("El rage quit", "e1f2a3b4-c5d6-7890-4567-901234567890", "twitch-clip-1"), n("El flame", "e1f2a3b4-c5d6-7890-4567-901234567890", "twitch-clip-2"), n("La rivalidad", "e1f2a3b4-c5d6-7890-4567-901234567890", "twitch-clip-3")]
-  }
+  category(1, "b8c9d0e1-f2a3-4567-1234-678901234567", "momento-mas-pepega", "Momento más pepega", "El fallo más gracioso.", "🐸", [
+    ["20260100-0000-4000-8000-000000000001", "rickrolleadavr", "AgreeableMuddyEggplantStinkyCheese-dOWVnt0ly-4GPknk"],
+    ["20260100-0000-4000-8000-000000000002", "yoma morico", "EnergeticAcceptablePoxCoolStoryBro-D3Tz5rKdtB4UKi_V"],
+    ["20260100-0000-4000-8000-000000000003", "No me iba a pasar nada chat *le pasa algo*", "AwkwardFilthyKleeRedCoat-DPbzWn9vFz2-J2Ow"],
+    ["20260100-0000-4000-8000-000000000004", "\"Ordeñar mi vida\"", "ArtsyBitterUdonTBCheesePull-eiA1SjhYyWRfn4sT"]
+  ]),
+  category(2, "f7a8b9c0-d1e2-4345-9678-901234567890", "momento-mas-chistoso", "Momento más chistoso", "El momento que más risa dio.", "😂", [
+    ["20260200-0000-4000-8000-000000000001", "C burla de la ciega", "EntertainingAthleticCheesePeoplesChamp-7z_GlZdhkZt8Ceyw"],
+    ["20260200-0000-4000-8000-000000000002", "GemidIA", "OutstandingSplendidCheddarFreakinStinkin-MzzHxeTTcBntw61R"],
+    ["20260200-0000-4000-8000-000000000003", "Clasista o Racis...", "ExcitedPricklyRavenBudStar-TtJ5VBdRPW2udRZU"],
+    ["20260200-0000-4000-8000-000000000004", "El Timing mas Gay del Año", "ObedientMiniatureChimpanzeeMau5-waZr07M-17Klqg3t"]
+  ]),
+  category(3, "a7b8c9d0-e1f2-3456-0123-567890123456", "momento-mas-horny", "Momento más horny", "El momento más subido de tono.", "🥵", [
+    ["20260300-0000-4000-8000-000000000001", "Por esto condesa no nació con pixula xD", "InquisitiveAwkwardKittenSeemsGood-kmVoNEzNZ0-PnHXZ"],
+    ["20260300-0000-4000-8000-000000000002", "conde los prefiere con barba", "EmpathicEagerWormMau5-P14NexAVfyJM0K2N"],
+    ["20260300-0000-4000-8000-000000000003", "Quiero sepso violentooooo", "RacyViscousRabbitRitzMitz-5-kimcTBAatyr8AR"],
+    ["20260300-0000-4000-8000-000000000004", "la verdadera razon por la que condesa juega esto *gime*", "SolidPlayfulKathyPanicBasket-Zo19kHr_qKvOFdKp"]
+  ]),
+  category(4, "b2c3d4e5-f6a7-8901-bcde-f12345678901", "mejor-fuera-de-contexto", "Mejor Fuera de Contexto", "El momento que sin contexto no tiene sentido.", "🤔", [
+    ["20260400-0000-4000-8000-000000000001", "Dicen que condesa tiene una buena koncha", "SourChillyDelicataOhMyDog-3VwgCfIc3zDAs8C7"],
+    ["20260400-0000-4000-8000-000000000002", "con que toque un dedo me vengo", "SoftDelightfulWhaleItsBoshyTime-OSN9pugXiiehqF56"],
+    ["20260400-0000-4000-8000-000000000003", "se me paró y ni lo supe", "InspiringDelightfulStingraySwiftRage-57l2b9E5xqyjSWqL"],
+    ["20260400-0000-4000-8000-000000000004", "me vale madre si entra en mi boca", "EphemeralFurryTapirAsianGlow-2sEQCnmkk0_4MEki"]
+  ]),
+  category(5, "e1f2a3b4-c5d6-7890-4567-901234567890", "momento-mas-toxico", "Momento más tóxico", "El momento más tóxico de la comunidad.", "☠️", [
+    ["20260500-0000-4000-8000-000000000001", "me vale v*rg4 los niños de africa xD", "HonorableLivelyHorseArgieB8-4pmCPPie4TYVUP2N"],
+    ["20260500-0000-4000-8000-000000000002", "condeclasista anti peru xD", "SoftBillowingRaccoonGivePLZ-7hqso06Vyjj7PCSy"],
+    ["20260500-0000-4000-8000-000000000003", "shishasosvr te castiga", "DistinctNeighborlyDootPanicVis-KEOggtNjpMNzvhzN"],
+    ["20260500-0000-4000-8000-000000000004", "TOOPITAAAAAAAAA!!!", "AffluentFrigidMoonOneHand-5SbjKbU2o7NGcmBx"]
+  ]),
+  category(6, "d0e1f2a3-b4c5-6789-3456-890123456789", "momento-mas-pront", "Momento más pron't", "El fallo épico inesperado.", "💀", [
+    ["20260600-0000-4000-8000-000000000001", "el mejor aim del gaming", "KindAnnoyingPuppyImGlitch-YSGLl8WHU1L-DNeW"],
+    ["20260600-0000-4000-8000-000000000002", "esta es la buena xD", "MoistImpartialWheelDoggo-Wbs5eDEFPAGiz0pI"],
+    ["20260600-0000-4000-8000-000000000003", "si me hablan digan que no estoy *se muere*", "ShakingDeadPlumTheRinger-ujchX9dmgriGKyVs"],
+    ["20260600-0000-4000-8000-000000000004", "Condesa es el peak del gaming, otra vez xD", "FunCourageousCrabsRalpherZ-ay5BfMCm8DuVD34I"]
+  ]),
+  category(7, "c9d0e1f2-a3b4-5678-2345-789012345678", "momento-mas-pro", "Momento más pro", "El clutch más impresionante.", "🎯", [
+    ["20260700-0000-4000-8000-000000000001", "Ni ella se lo CREE!", "WildCuteJackalVoteNay-89kCJg7D5S0EWQHD"],
+    ["20260700-0000-4000-8000-000000000002", "A la Primera?!!!", "StylishAmorphousDiamondAMPEnergy-HLkafNUdntL4W_6s"],
+    ["20260700-0000-4000-8000-000000000003", "Ella si la pone!", "AmazingPolishedTriangleStinkyCheese-SVQ3gTW-W0imHI9u"],
+    ["20260700-0000-4000-8000-000000000004", "Penta Kill...contra Bots", "NaiveCourageousEggPogChamp-dDna8R2up20KqXpY"]
+  ]),
+  category(8, "c3d4e5f6-a7b8-9012-cdef-123456789012", "mejor-grito", "Mejor Grito", "El grito más memorable del año.", "😱", [
+    ["20260800-0000-4000-8000-000000000001", "ven y sana mi doloooaaaaaah", "RacyBitterThymeDAESuppy-gltVx0KOXUs8O9YV"],
+    ["20260800-0000-4000-8000-000000000002", "por jugarle al vrguitas xD", "ProtectiveGlamorousJellyfishLitFam-vj8vmM0A3a3tX5qI"],
+    ["20260800-0000-4000-8000-000000000003", "Valiendo Ñonga el Sigilo", "SarcasticAffluentTarsierRaccAttack-9H3EiMuRBcPn1h7n"],
+    ["20260800-0000-4000-8000-000000000004", "Te electrocutaste Condesa", "PolishedBelovedOcelotMVGame-3kt0liZwaQLBrHpU"]
+  ]),
+  category(9, "d4e5f6a7-b8c9-0123-def0-234567890123", "momento-mas-esquizo", "Momento más esquizo", "Conspiraciones, monólogos y teorías.", "🌀", [
+    ["20260900-0000-4000-8000-000000000001", "Condesa se la dobla, osea hace doblaje", "ImpartialAwkwardCroissantCharlietheUnicorn-lTD2LbdkEQ_aA1Tq"],
+    ["20260900-0000-4000-8000-000000000002", "cuando el demonio te hace gogogo", "MushyAgileWitchBIRB-BbIg5mCWi8hba7eu"],
+    ["20260900-0000-4000-8000-000000000003", "MI INMERSIOOOOOON!!!", "PatientBetterDadDatSheffy-wQsQXqFGU5mZiqJa"],
+    ["20260900-0000-4000-8000-000000000004", "yo cuando canto en la ducha", "TubularRenownedFlyFrankerZ-Y6ZWFUrtLNy0qdWM"]
+  ]),
+  category(10, "f6a7b8c9-d0e1-2345-f012-456789012345", "momento-mas-dislexico", "Momento más disléxico", "Leer es difícil.", "🔤", [
+    ["20261000-0000-4000-8000-000000000001", "me la peló!", "ColdVastChimpanzeeAsianGlow-7HQj3lmNJnznBz9q"],
+    ["20261000-0000-4000-8000-000000000002", "m*m4das las que les vamos a dar", "StupidInexpensiveHorseSaltBae-5RNOG89PYoMYWWvl"],
+    ["20261000-0000-4000-8000-000000000003", "y que tu miraba ya estaba llenandome aiñ", "DistinctFurryButterflyPogChamp-6vvDM-pFLHebhy1r"],
+    ["20261000-0000-4000-8000-000000000004", "del frasco se prende - condesa 2026", "NimbleFuriousBarracudaSMOrc-A_cORaAwBuGdVvno"]
+  ]),
+  category(11, "e5f6a7b8-c9d0-1234-ef01-345678901234", "momento-mas-cringe", "Momento más cringe", "El momento que duele de ver.", "😬", [
+    ["20261100-0000-4000-8000-000000000001", "Señora de 60 años se cree Perro", "SassySuperHorseradishPRChase-OAu99OA73n17L404"],
+    ["20261100-0000-4000-8000-000000000002", "Aaaah papuuu. Un gemi2 digno de LA GRASA", "FamousColorfulWeaselNerfRedBlaster-kEcvA1dZXtbYX9mQ"],
+    ["20261100-0000-4000-8000-000000000003", "Le gusta Morder Bolas dice", "CooperativeShyHamburgerDxAbomb-ZnQsUYUrZhURj37m"],
+    ["20261100-0000-4000-8000-000000000004", "Llamen a su Terapeuta...", "CrispyRockyWitchLitFam-xVQThz_e9M8i2PME"]
+  ]),
+  category(12, "a1b2c3d4-e5f6-7890-abcd-ef1234567890", "mejor-collab", "Mejor Collab", "La mejor colaboración de la temporada.", "🤝", [
+    ["20261200-0000-4000-8000-000000000001", "Attack on Chichis", "BetterStrangeOysterVoHiYo-_W_Y_R2Fi-nlnPS8"],
+    ["20261200-0000-4000-8000-000000000002", "La Misma gota de Cu...digo Agua", "ThirstyHeartlessOpossumFrankerZ-q_7Hov4ozl-wncwE"],
+    ["20261200-0000-4000-8000-000000000003", "Victoria y c0ito xD", "PlacidTenuousRatCoolStoryBro-duswQzWwL5DbQ4eB"],
+    ["20261200-0000-4000-8000-000000000004", "un buen brrr en el bubarice", "OddLachrymoseQuailNerfRedBlaster-2u4KH5EVq2Mi5RMG"]
+  ])
 ];
 
-function n(name: string, category_id: string, clipKey: string): Nominee {
-  // Mapeo de nombres a UUIDs específicos para coincidir con la base de datos
-  const nomineeIds: Record<string, string> = {
-    "El dúo épico": "11111111-1111-1111-1111-111111111111",
-    "La unión inesperada": "11111111-1111-1111-1111-111111111112",
-    "Team-up legendario": "11111111-1111-1111-1111-111111111113",
-    "La frase suelta": "22222222-2222-2222-2222-222222222221",
-    "El clip viral": "22222222-2222-2222-2222-222222222222",
-    "Sin explicación": "22222222-2222-2222-2222-222222222223",
-    "Grito de terror": "33333333-3333-3333-3333-333333333331",
-    "Grito de victoria": "33333333-3333-3333-3333-333333333332",
-    "Grito cósmico": "33333333-3333-3333-3333-333333333333",
-    "La teoría imposible": "44444444-4444-4444-4444-444444444441",
-    "Monólogo interior": "44444444-4444-4444-4444-444444444442",
-    "Conexión neuronal": "44444444-4444-4444-4444-444444444443",
-    "Silencio incomodo": "55555555-5555-5555-5555-555555555551",
-    "El comentario": "55555555-5555-5555-5555-555555555552",
-    "La situación": "55555555-5555-5555-5555-555555555553",
-    "Lectura confusa": "66666666-6666-6666-6666-666666666661",
-    "Palabra imposible": "66666666-6666-6666-6666-666666666662",
-    "El trabalenguas": "66666666-6666-6666-6666-666666666663",
-    "El comentario picante": "77777777-7777-7777-7777-777777777771",
-    "La mirada": "77777777-7777-7777-7777-777777777772",
-    "El doble sentido": "77777777-7777-7777-7777-777777777773",
-    "El fallo clásico": "88888888-8888-8888-8888-888888888881",
-    "Botón equivocado": "88888888-8888-8888-8888-888888888882",
-    "La estrategia absurda": "88888888-8888-8888-8888-888888888883",
-    "Clutch milagroso": "99999999-9999-9999-9999-999999999991",
-    "Movimiento perfecto": "99999999-9999-9999-9999-999999999992",
-    "La jugada imposible": "99999999-9999-9999-9999-999999999993",
-    "El desastre total": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1",
-    "La derrota épica": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2",
-    "Casi lo logra": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3",
-    "El rage quit": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1",
-    "El flame": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb2",
-    "La rivalidad": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb3"
-  };
-
-  return {
-    id: nomineeIds[name] || `${category_id}-${clipKey}-${name.length}`,
-    category_id,
-    name,
-    description: "Un momento nominado para esta categoría.",
-    image_url: null,
-    clip_url: `https://clips.twitch.tv/embed?clip=${clipKey}&parent=localhost`,
-    clip_platform: "twitch",
-    sort_order: 1
-  };
-}
+/** Menciones honoríficas y clip del año: se ven, no se votan. */
+export const HIGHLIGHTS: Highlight[] = [
+  { kind: "mention", category_slug: "momento-mas-chistoso", title: "Estoy ciega por ver tanto p0lno xD", clip_url: clip("JazzyHumbleCattleTTours-kbROy8JyX1NV8kca") },
+  { kind: "mention", category_slug: "momento-mas-horny", title: "Le Urge sepsoooo *se pone tite*", clip_url: clip("AbnegateRepleteMochaKlappa-hVQcv4XGBzd6kG9k") },
+  { kind: "mention", category_slug: "mejor-fuera-de-contexto", title: "me estan llenando de leche", clip_url: clip("BoringObliqueCaterpillarSMOrc-tbuWBV0WcEytwA7F") },
+  { kind: "mention", category_slug: "momento-mas-toxico", title: "Tu Vieja la Toxica", clip_url: clip("ThankfulSuaveSparrowDeIlluminati-p_Zi3QbIH8piYktN") },
+  { kind: "mention", category_slug: "momento-mas-esquizo", title: "DuckDesa Cocainómana", clip_url: clip("EnjoyableSmellyCourgetteHassanChop-SxVjQhnu1KNhkAMp") },
+  { kind: "mention", category_slug: "momento-mas-dislexico", title: "Estrategias Venideras", clip_url: clip("BenevolentColdbloodedClipzJonCarnage-Lm_BbVz5NjkhCOWz") },
+  { kind: "mention", category_slug: "mejor-collab", title: "ha llegado el verANO!", clip_url: clip("SlipperyBoredLatteM4xHeh-3ZuQhX8eQGR1GrBK") },
+  { kind: "clip_of_year", category_slug: null, title: "el mejor aim del gaming", clip_url: clip("KindAnnoyingPuppyImGlitch-YSGLl8WHU1L-DNeW") }
+];

@@ -5,11 +5,14 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { scrambleText } from "@/lib/fx";
 import ClipModal from "@/components/ClipModal";
 import WinnerReveal from "@/components/WinnerReveal";
+import ClipOfTheYear from "@/components/ClipOfTheYear";
+import HighlightStrip, { highlightAsNominee } from "@/components/HighlightStrip";
 import { PixelTrophy, PlayIcon } from "@/components/ui/Icons";
-import type { CategoryResult, CategoryWithResult, Nominee } from "@/types";
+import type { CategoryResult, CategoryWithResult, Highlight, Nominee } from "@/types";
 
 interface WinnersViewProps {
   categories: CategoryWithResult[];
+  highlights: Highlight[];
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -159,6 +162,8 @@ function CategoryCard({
   cat,
   index,
   expanded,
+  mention,
+  onOpenMention,
   onReveal,
   onCollapse,
   onOpenClip
@@ -166,6 +171,8 @@ function CategoryCard({
   cat: CategoryWithResult;
   index: number;
   expanded: boolean;
+  mention?: Highlight;
+  onOpenMention: (cat: CategoryWithResult, h: Highlight) => void;
   onReveal: (cat: CategoryWithResult) => void;
   onCollapse: (id: string) => void;
   onOpenClip: (
@@ -331,6 +338,11 @@ function CategoryCard({
           />
         </>
       )}
+
+      {/* La mención aparece al revelar (o de entrada si la categoría no tiene votos) */}
+      {mention && (isExpanded || !winner) && (
+        <HighlightStrip highlight={mention} className="mt-7" onPlay={() => onOpenMention(cat, mention)} />
+      )}
     </div>
   );
 }
@@ -350,7 +362,7 @@ function CategoryCard({
  * - Tabla de posiciones con barras y contadores animados.
  * - Cada nominado conserva su botón "VER CLIP" (ClipModal).
  */
-export default function WinnersView({ categories }: WinnersViewProps) {
+export default function WinnersView({ categories, highlights }: WinnersViewProps) {
   const rootRef = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   /** Categoría cuyo revelado cinematográfico está en pantalla. */
@@ -394,6 +406,15 @@ export default function WinnersView({ categories }: WinnersViewProps) {
     setRevealId((prev) => prev ?? cat.id);
   }, []);
 
+  const openMention = useCallback((cat: CategoryWithResult, h: Highlight) => {
+    setClip({
+      mode: "preview",
+      nominee: highlightAsNominee(h, cat.id),
+      categoryName: `Mención honorífica · ${cat.name}`,
+      results: []
+    });
+  }, []);
+
   const handleCollapse = useCallback((id: string) => {
     setExpanded((prev) => ({ ...prev, [id]: false }));
   }, []);
@@ -431,6 +452,7 @@ export default function WinnersView({ categories }: WinnersViewProps) {
     { scope: rootRef, dependencies: [] }
   );
 
+  const clipOfYear = highlights.find((h) => h.kind === "clip_of_year");
   const revealCat = categories.find((c) => c.id === revealId) ?? null;
   const revealWinner = revealCat
     ? [...revealCat.results].sort((a, b) => b.vote_count - a.vote_count).find((r) => r.vote_count > 0) ?? null
@@ -468,12 +490,18 @@ export default function WinnersView({ categories }: WinnersViewProps) {
             cat={cat}
             index={i}
             expanded={!!expanded[cat.id]}
+            mention={highlights.find((h) => h.kind === "mention" && h.category_slug === cat.slug)}
+            onOpenMention={openMention}
             onReveal={handleReveal}
             onCollapse={handleCollapse}
             onOpenClip={openClipFor}
           />
         ))}
       </div>
+
+      {clipOfYear && (
+        <ClipOfTheYear highlight={clipOfYear} pool={categories.flatMap((c) => c.results)} />
+      )}
 
       <p className="mt-12 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-dim">
         — Fin de la transmisión · Condesa Awards 2026 —

@@ -13,7 +13,7 @@ import BackgroundVideo from "@/components/BackgroundVideo";
 import { CheckIcon, PixelTrophy } from "@/components/ui/Icons";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { LOGO_URL } from "@/lib/assets";
-import type { CategoryWithNominees, CategoryWithResult } from "@/types";
+import type { CategoryWithNominees, CategoryWithResult, Highlight } from "@/types";
 import type { User } from "@supabase/supabase-js";
 
 interface MainAppProps {
@@ -23,6 +23,7 @@ interface MainAppProps {
   votingOpen: boolean;
   user: User | null;
   userHasVoted: boolean;
+  highlights: Highlight[];
 }
 
 export default function MainApp({
@@ -31,7 +32,8 @@ export default function MainApp({
   userVotes,
   votingOpen,
   user,
-  userHasVoted
+  userHasVoted,
+  highlights
 }: MainAppProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -172,7 +174,7 @@ export default function MainApp({
           ) : (
             // Votación cerrada => ganadores SIEMPRE (aunque el usuario ya haya votado).
             !votingOpen ? (
-              <WinnersView categories={results} />
+              <WinnersView categories={results} highlights={highlights} />
             ) : hasVoted ? (
               <AlreadyVotedView />
             ) : showAuthView ? (
@@ -180,6 +182,7 @@ export default function MainApp({
             ) : (
               <VotingWizard
                 categories={categories}
+                highlights={highlights}
                 userVotes={userVotes}
                 isAuthenticated={!!user}
                 onAuthRequired={handleLoginClick}

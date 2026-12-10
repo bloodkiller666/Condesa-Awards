@@ -14,6 +14,11 @@ interface WinnerRevealProps {
   index: number;
   results: CategoryResult[];
   winner: CategoryResult;
+  /** Textos alternativos (p. ej. para el clip del año, que no tiene votos). */
+  eyebrow?: string;
+  winnerLabel?: string;
+  watchLabel?: string;
+  statsText?: string;
   onWatchClip: () => void;
   onClose: () => void;
 }
@@ -125,6 +130,10 @@ export default function WinnerReveal({
   index,
   results,
   winner,
+  eyebrow,
+  winnerLabel = "— Ganador de la categoría —",
+  watchLabel = "VER CLIP DEL GANADOR",
+  statsText,
   onWatchClip,
   onClose
 }: WinnerRevealProps) {
@@ -408,7 +417,7 @@ export default function WinnerReveal({
       {/* Escenario */}
       <div className="wr-stage absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
         <p className="wr-eyebrow eyebrow mb-3 translate-y-3 text-pink-400">
-          Categoría {String(index + 1).padStart(2, "0")}
+          {eyebrow ?? `Categoría ${String(index + 1).padStart(2, "0")}`}
         </p>
         <h2 className="wr-cat mb-8 max-w-4xl font-display text-3xl font-medium tracking-wide text-cream [perspective:600px] sm:text-5xl">
           {categoryIcon ? <span className="mr-3">{categoryIcon}</span> : null}
@@ -432,15 +441,19 @@ export default function WinnerReveal({
               </div>
             </div>
             <p className="wr-label eyebrow eyebrow--plain mb-4 text-gold">
-              — Ganador de la categoría —
+              {winnerLabel}
             </p>
             <h3 className="wr-winner rgb-split phosphor-gold max-w-full break-words font-display text-5xl font-medium leading-tight tracking-wide text-gold [perspective:700px] sm:text-7xl lg:text-8xl">
               {winner.name}
             </h3>
             <p className="wr-stats mt-6 font-mono text-xs uppercase tracking-[0.2em] text-mute">
-              {winner.vote_count} {winner.vote_count === 1 ? "voto" : "votos"} ·{" "}
-              <span className="wr-pct font-crt text-2xl tracking-normal text-cream">0.0</span>
-              <span className="font-crt text-2xl tracking-normal text-cream">%</span> de la comunidad
+              {statsText ?? (
+                <>
+                  {winner.vote_count} {winner.vote_count === 1 ? "voto" : "votos"} ·{" "}
+                  <span className="wr-pct font-crt text-2xl tracking-normal text-cream">0.0</span>
+                  <span className="font-crt text-2xl tracking-normal text-cream">%</span> de la comunidad
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -455,7 +468,7 @@ export default function WinnerReveal({
             className="btn btn-gold btn-lg"
           >
             <PlayIcon size={14} />
-            VER CLIP DEL GANADOR
+            {watchLabel}
           </button>
           <button
             onClick={(e) => {

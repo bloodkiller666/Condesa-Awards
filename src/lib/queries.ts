@@ -4,9 +4,10 @@ import type {
   CategoryResult,
   CategoryWithNominees,
   CategoryWithResult,
+  Highlight,
   Nominee
 } from "@/types";
-import { CATEGORIES as STATIC_CATEGORIES } from "@/lib/data";
+import { CATEGORIES as STATIC_CATEGORIES, HIGHLIGHTS as STATIC_HIGHLIGHTS } from "@/lib/data";
 
 /**
  * Devuelve las categorías con sus nominados (desde DB; fallback estático).
@@ -32,6 +33,16 @@ export async function getCategoriesWithNominees(): Promise<CategoryWithNominees[
       .filter((n) => n.category_id === c.id)
       .sort((a, b) => a.sort_order - b.sort_order)
   }));
+}
+
+/** Menciones honoríficas y clip del año (desde DB; fallback estático). */
+export async function getHighlights(): Promise<Highlight[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("highlights")
+    .select("kind, category_slug, title, clip_url");
+
+  return data && data.length > 0 ? (data as Highlight[]) : STATIC_HIGHLIGHTS;
 }
 
 export async function getVotingOpen(): Promise<boolean> {
