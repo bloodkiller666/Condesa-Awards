@@ -14,3 +14,7 @@ export const BG_VIDEO_URL =
 /** Música de la intro: Europe - "The Final Countdown". */
 export const INTRO_AUDIO_URL =
   "https://pub-53e40d5efaa74d428edff220a9eb1b21.r2.dev/Condesa%20Awards/The%20Final%20Countdown.mp3";
+
+/** Foto de perfil para los créditos (carpeta "Condesa Awards" en R2). */
+export const creditPhoto = (file: string) =>
+  `https://pub-53e40d5efaa74d428edff220a9eb1b21.r2.dev/Condesa%20Awards/${file}.webp`;

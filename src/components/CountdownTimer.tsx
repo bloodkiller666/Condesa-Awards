@@ -48,10 +48,10 @@ function Cell({ value, label }: { value: string; label: string }) {
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="px-frame min-w-[4.5rem] overflow-hidden px-3 py-3 sm:min-w-[6.5rem] sm:px-5 sm:py-4">
+      <div className="px-frame min-w-[3.25rem] overflow-hidden px-2 py-3 sm:min-w-[6.5rem] sm:px-5 sm:py-4">
         <span
           ref={digits}
-          className="phosphor-cream block text-center font-crt text-5xl leading-none text-cream sm:text-7xl"
+          className="phosphor-cream block text-center font-crt text-4xl leading-none text-cream sm:text-7xl"
         >
           {value}
         </span>
@@ -78,16 +78,16 @@ export default function CountdownTimer() {
 
   return (
     <div
-      className="flex items-start justify-center gap-2 sm:gap-4"
+      className="flex items-start justify-center gap-1 sm:gap-4"
       role="timer"
       aria-label="Tiempo restante para revelar a los ganadores"
     >
       <Cell value={format(timeLeft.days)} label="Días" />
-      <span className="mt-4 font-crt text-4xl text-pink-400 animate-blink sm:mt-6 sm:text-5xl">:</span>
+      <span className="mt-3 font-crt text-3xl text-pink-400 animate-blink sm:mt-6 sm:text-5xl">:</span>
       <Cell value={format(timeLeft.hours)} label="Horas" />
-      <span className="mt-4 font-crt text-4xl text-pink-400 animate-blink sm:mt-6 sm:text-5xl">:</span>
+      <span className="mt-3 font-crt text-3xl text-pink-400 animate-blink sm:mt-6 sm:text-5xl">:</span>
       <Cell value={format(timeLeft.minutes)} label="Min" />
-      <span className="mt-4 font-crt text-4xl text-pink-400 animate-blink sm:mt-6 sm:text-5xl">:</span>
+      <span className="mt-3 font-crt text-3xl text-pink-400 animate-blink sm:mt-6 sm:text-5xl">:</span>
       <Cell value={format(timeLeft.seconds)} label="Seg" />
     </div>
   );

@@ -6,6 +6,7 @@ import { scrambleText } from "@/lib/fx";
 import ClipModal from "@/components/ClipModal";
 import WinnerReveal from "@/components/WinnerReveal";
 import ClipOfTheYear from "@/components/ClipOfTheYear";
+import Credits from "@/components/Credits";
 import HighlightStrip, { highlightAsNominee } from "@/components/HighlightStrip";
 import { PixelTrophy, PlayIcon } from "@/components/ui/Icons";
 import type { CategoryResult, CategoryWithResult, Highlight, Nominee } from "@/types";
@@ -502,6 +503,8 @@ export default function WinnersView({ categories, highlights }: WinnersViewProps
       {clipOfYear && (
         <ClipOfTheYear highlight={clipOfYear} pool={categories.flatMap((c) => c.results)} />
       )}
+
+      <Credits className="mt-14" />
 
       <p className="mt-12 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-dim">
         — Fin de la transmisión · Condesa Awards 2026 —

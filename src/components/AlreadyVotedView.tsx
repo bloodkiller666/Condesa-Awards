@@ -2,6 +2,7 @@
 
 import { gsap, useGSAP } from "@/lib/gsap";
 import CountdownTimer from "@/components/CountdownTimer";
+import Credits from "@/components/Credits";
 import { PixelTrophy } from "@/components/ui/Icons";
 import { useRef } from "react";
 
@@ -40,9 +41,9 @@ export default function AlreadyVotedView() {
     <section
       ref={rootRef}
       id="already-voted"
-      className="flex min-h-[60vh] items-center justify-center px-4 py-16"
+      className="flex w-full min-h-[60vh] flex-col items-center justify-center gap-10 px-4 py-16"
     >
-      <div className="av-card panel panel--accent relative w-full max-w-3xl overflow-hidden px-6 py-12 text-center sm:px-12">
+      <div className="av-card panel panel--accent relative w-full max-w-3xl overflow-hidden px-4 py-12 text-center sm:px-12">
         <div className="av-shine pointer-events-none absolute inset-y-0 left-0 w-1/4 skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
         <div className="av-badge mx-auto mb-6 flex h-16 w-16 items-center justify-center bg-gold text-ink shadow-gold-glow">
@@ -72,6 +73,8 @@ export default function AlreadyVotedView() {
           <CountdownTimer />
         </div>
       </div>
+
+      <Credits className="w-full max-w-3xl" />
     </section>
   );
 }
