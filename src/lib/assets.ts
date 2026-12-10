@@ -5,7 +5,7 @@
 
 /** Logo oficial de Condesa Awards (webp). */
 export const LOGO_URL =
-  "https://pub-53e40d5efaa74d428edff220a9eb1b21.r2.dev/Condesa%20Awards/1472319345874047028.webp";
+  "https://pub-53e40d5efaa74d428edff220a9eb1b21.r2.dev/Condesa%20Awards/logo.webp";
 
 /** Video de fondo en loop (mp4) para votación y ganadores. */
 export const BG_VIDEO_URL =

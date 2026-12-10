@@ -22,7 +22,8 @@ const SECTIONS: { title: string; featured?: boolean; people: Person[] }[] = [
       { photo: "jack", user: "JackSeggs" },
       { photo: "jago", user: "Jago921" },
       { photo: "viperz", user: "Brutal_viperz" },
-      { photo: "will", user: "Will_ryonyx" }
+      { photo: "will", user: "Will_ryonyx" },
+      { photo: "karlabella", user: "karlabella96" }
     ]
   },
   {
@@ -89,12 +90,7 @@ export default function Credits({ className = "" }: { className?: string }) {
             <span className="h-px flex-1 bg-line" />
           </div>
 
-          <ul
-            className={`flex flex-wrap justify-center gap-x-3 gap-y-7 sm:gap-x-4 ${
-              // En móvil, cuatro personas se ordenan 2 x 2 (nunca 3 + 1).
-              section.people.length === 4 ? "mx-auto max-w-[14rem] sm:max-w-none" : ""
-            }`}
-          >
+          <ul className="flex flex-wrap justify-center gap-x-3 gap-y-7 sm:gap-x-4">
             {section.people.map((person) => (
               <li
                 key={person.user}

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { LOGO_URL } from "@/lib/assets";
 import { Inter, Pixelify_Sans, IBM_Plex_Mono, VT323 } from "next/font/google";
 import "./globals.css";
 
@@ -39,10 +40,9 @@ export const metadata: Metadata = {
   description:
     "Sistema oficial de votaciones para los Condesa Awards 2026",
   icons: {
-    icon: "https://pub-53e40d5efaa74d428edff220a9eb1b21.r2.dev/Condesa%20Awards/1472319345874047028.webp",
-    shortcut:
-      "https://pub-53e40d5efaa74d428edff220a9eb1b21.r2.dev/Condesa%20Awards/1472319345874047028.webp",
-    apple: "https://pub-53e40d5efaa74d428edff220a9eb1b21.r2.dev/Condesa%20Awards/1472319345874047028.webp"
+    icon: LOGO_URL,
+    shortcut: LOGO_URL,
+    apple: LOGO_URL
   }
 };
 
