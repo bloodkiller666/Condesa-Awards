@@ -9,7 +9,7 @@ import WinnersView from "@/components/WinnersView";
 import AuthButton from "@/components/AuthButton";
 import AuthModal from "@/components/AuthModal";
 import AlreadyVotedView from "@/components/AlreadyVotedView";
-import BackgroundVideo from "@/components/BackgroundVideo";
+import AmbientBackground from "@/components/AmbientBackground";
 import { CheckIcon, PixelTrophy } from "@/components/ui/Icons";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { LOGO_URL } from "@/lib/assets";
@@ -113,8 +113,8 @@ export default function MainApp({
         <HeroIntro onEnter={handleIntroComplete} onExited={() => setShowIntro(false)} />
       )}
 
-      {/* Fondo animado (se muestra durante la intro también, detrás) */}
-      <BackgroundVideo opacity={0.3} dim={0.55} />
+      {/* Fondo ambiental ligero (se ve también detrás de la intro) */}
+      <AmbientBackground />
 
       <header
         ref={headerRef}

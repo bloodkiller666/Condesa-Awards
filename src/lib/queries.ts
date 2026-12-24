@@ -60,44 +60,20 @@ export async function getVotingOpen(): Promise<boolean> {
 /**
  * Devuelve los votos del usuario autenticado (para marcar qué ya votó).
  */
-export async function getUserVotes(): Promise<Record<string, string>> {
+export async function getUserVotes(userId?: string): Promise<Record<string, string>> {
+  if (!userId) return {};
   const supabase = await createClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) return {};
 
   const { data: votes } = await supabase
     .from("votes")
     .select("category_id, nominee_id")
-    .eq("user_id", user.id);
+    .eq("user_id", userId);
 
   const map: Record<string, string> = {};
   (votes ?? []).forEach((v: { category_id: string; nominee_id: string }) => {
     map[v.category_id] = v.nominee_id;
   });
   return map;
-}
-
-/**
- * Verifica si el usuario ya ha votado (tiene al menos un voto registrado).
- */
-export async function hasUserVoted(): Promise<boolean> {
-  const supabase = await createClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
-
-  if (!user) return false;
-
-  const { data: votes } = await supabase
-    .from("votes")
-    .select("id")
-    .eq("user_id", user.id)
-    .limit(1);
-
-  return (votes ?? []).length > 0;
 }
 
 /**
@@ -130,22 +106,15 @@ export async function getCategoryResults(): Promise<CategoryWithResult[]> {
   const clipMap = new Map<string, Nominee>();
   ((nominees ?? []) as Nominee[]).forEach((n) => clipMap.set(n.id, n));
 
-  const results: CategoryWithResult[] = [];
-
-  for (const c of categories as Category[]) {
-    const { data } = await supabase.rpc("category_results", {
-      cat_id: c.id
-    });
-    const enriched = ((data ?? []) as CategoryResult[]).map((r) => ({
-      ...r,
-      clip_url: clipMap.get(r.nominee_id)?.clip_url ?? null,
-      clip_platform: clipMap.get(r.nominee_id)?.clip_platform ?? null
-    }));
-    results.push({
-      ...c,
-      results: enriched
-    });
-  }
-
-  return results;
+  return Promise.all(
+    (categories as Category[]).map(async (c): Promise<CategoryWithResult> => {
+      const { data } = await supabase.rpc("category_results", { cat_id: c.id });
+      const enriched = ((data ?? []) as CategoryResult[]).map((r) => ({
+        ...r,
+        clip_url: clipMap.get(r.nominee_id)?.clip_url ?? null,
+        clip_platform: clipMap.get(r.nominee_id)?.clip_platform ?? null
+      }));
+      return { ...c, results: enriched };
+    })
+  );
 }

@@ -162,8 +162,8 @@
 
   .retro-grid {
     background-image:
-      linear-gradient(rgba(255, 79, 163, 0.16) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 79, 163, 0.16) 1px, transparent 1px);
+      linear-gradient(rgba(255, 79, 163, 0.24) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 79, 163, 0.24) 1px, transparent 1px);
     background-size: 44px 44px;
   }
 
@@ -818,4 +818,66 @@
   html {
     scroll-behavior: auto;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Fondo ambiental (AmbientBackground): sustituye al video de 25 MB
+   -------------------------------------------------------------------------- */
+.ambient-glow {
+  position: absolute;
+  width: 90vmax;
+  height: 90vmax;
+  border-radius: 9999px;
+  will-change: transform;
+}
+
+.ambient-glow--pink {
+  top: -55vmax;
+  left: -30vmax;
+  background: radial-gradient(circle, rgba(255, 79, 163, 0.28), transparent 62%);
+  animation: ambient-drift-a 38s ease-in-out infinite alternate;
+}
+
+.ambient-glow--cyan {
+  bottom: -60vmax;
+  right: -35vmax;
+  background: radial-gradient(circle, rgba(90, 200, 255, 0.16), transparent 62%);
+  animation: ambient-drift-b 46s ease-in-out infinite alternate;
+}
+
+/* Rejilla de horizonte: solo en la mitad inferior, desvanecida hacia arriba */
+.ambient-grid {
+  position: absolute;
+  inset: 45% -20% -10% -20%;
+  background-image:
+    linear-gradient(rgba(255, 79, 163, 0.24) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 79, 163, 0.24) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(520px) rotateX(62deg);
+  transform-origin: 50% 0;
+  opacity: 0.7;
+  mask-image: linear-gradient(to bottom, transparent, black 55%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 55%);
+  animation: ambient-grid 5s linear infinite;
+}
+
+@keyframes ambient-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(14vmax, 10vmax, 0) scale(1.15); }
+}
+
+@keyframes ambient-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.1); }
+  to { transform: translate3d(-16vmax, -8vmax, 0) scale(0.95); }
+}
+
+/* La rejilla avanza una celda y se repite sin saltos */
+@keyframes ambient-grid {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 64px, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-glow,
+  .ambient-grid { animation: none; }
 }

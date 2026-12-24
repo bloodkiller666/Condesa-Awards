@@ -1,23 +1,27 @@
 import { createClient } from "@/lib/supabase/server";
-import { getCategoriesWithNominees, getCategoryResults, getVotingOpen, getUserVotes, hasUserVoted, getHighlights } from "@/lib/queries";
+import { getCategoriesWithNominees, getCategoryResults, getVotingOpen, getUserVotes, getHighlights } from "@/lib/queries";
 import MainApp from "@/components/MainApp";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const supabase = await createClient();
-  const {
-    data: { user }
-  } = await supabase.auth.getUser();
 
-  const [categories, results, votingOpen, userVotes, userHasVoted, highlights] = await Promise.all([
+  // Todo en paralelo; los votos del usuario esperan solo a conocer su id.
+  const userPromise = supabase.auth.getUser();
+  const [{ data: { user } }, categories, votingOpen, userVotes, highlights] = await Promise.all([
+    userPromise,
     getCategoriesWithNominees(),
-    getCategoryResults(),
     getVotingOpen(),
-    getUserVotes(),
-    hasUserVoted(),
+    userPromise.then(({ data }) => getUserVotes(data.user?.id)),
     getHighlights()
   ]);
+
+  const userHasVoted = Object.keys(userVotes).length > 0;
+
+  // Los resultados solo existen cuando la votación está cerrada: mientras se
+  // vota ni se calculan ni viajan al navegador (evita spoilers y acelera la carga).
+  const results = votingOpen ? [] : await getCategoryResults();
 
   return (
     <MainApp
