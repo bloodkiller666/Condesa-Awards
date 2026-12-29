@@ -881,3 +881,30 @@
   .ambient-glow,
   .ambient-grid { animation: none; }
 }
+
+/* --------------------------------------------------------------------------
+   Modal de clip abierto: liberar la GPU/CPU para el reproductor de Twitch.
+   El grano (mix-blend) y las scanlines van por encima del iframe y obligan a
+   mezclar cada fotograma del video; el blur del fondo y la rejilla animada
+   (background-position) se repintan en cada fotograma.
+   -------------------------------------------------------------------------- */
+.clip-open .screen-grain,
+.clip-open .screen-lines {
+  display: none;
+}
+
+.clip-open .ambient-glow,
+.clip-open .ambient-grid,
+.clip-open .animate-pulse-glow,
+.clip-open .animate-blink {
+  animation-play-state: paused;
+}
+
+.clip-open .modal-backdrop {
+  backdrop-filter: none;
+  background: rgba(5, 3, 9, 0.94);
+}
+
+.clip-open header {
+  backdrop-filter: none;
+}

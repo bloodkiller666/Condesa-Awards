@@ -77,9 +77,14 @@ export default function ClipModal({
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Suspende grano, scanlines y animaciones de fondo mientras el clip se
+    // reproduce (ver `.clip-open` en globals.css): en equipos modestos
+    // competían con el video y lo dejaban a ~15 fps.
+    document.documentElement.classList.add("clip-open");
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
+      document.documentElement.classList.remove("clip-open");
     };
   }, [nominee]);
 
