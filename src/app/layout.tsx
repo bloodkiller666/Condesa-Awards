@@ -62,7 +62,6 @@ export default function RootLayout({
         {children}
         {/* Textura global de pantalla (grano + scanlines muy sutiles) */}
         <div aria-hidden className="screen-grain" />
-        <div aria-hidden className="screen-lines" />
       </body>
     </html>
   );

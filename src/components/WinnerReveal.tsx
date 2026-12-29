@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import confetti from "canvas-confetti";
 import { gsap, SplitText, useGSAP } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/fx";
+import { prefersReducedMotion, suspendBackgroundFx } from "@/lib/fx";
 import { PixelTrophy, PlayIcon } from "@/components/ui/Icons";
 import type { CategoryResult } from "@/types";
 
@@ -151,7 +151,10 @@ export default function WinnerReveal({
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     stopConfetti.current = false;
+    // Detrás del overlay no hace falta pintar grano, fondo ni tarjetas animadas.
+    const releaseFx = suspendBackgroundFx();
     return () => {
+      releaseFx();
       document.body.style.overflow = prev;
       stopConfetti.current = true;
       confetti.reset();

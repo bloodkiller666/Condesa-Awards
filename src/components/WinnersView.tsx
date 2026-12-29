@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { scrambleText } from "@/lib/fx";
+import { decor, scrambleText } from "@/lib/fx";
 import ClipModal from "@/components/ClipModal";
 import WinnerReveal from "@/components/WinnerReveal";
 import ClipOfTheYear from "@/components/ClipOfTheYear";
@@ -230,20 +230,24 @@ function CategoryCard({
           "-=0.3"
         );
         scrambleText(nameEl, winner.name, 0.8);
-        gsap.to("[data-winner-rays]", {
-          rotate: 360,
-          duration: 28,
-          repeat: -1,
-          ease: "none"
-        });
-        gsap.to("[data-winner-trophy]", {
-          y: -4,
-          duration: 1.6,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          delay: 1
-        });
+        decor(
+          gsap.to("[data-winner-rays]", {
+            rotate: 360,
+            duration: 28,
+            repeat: -1,
+            ease: "none"
+          })
+        );
+        decor(
+          gsap.to("[data-winner-trophy]", {
+            y: -4,
+            duration: 1.6,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut",
+            delay: 1
+          })
+        );
       }
     },
     { scope: cardRef, dependencies: [isExpanded] }
@@ -279,7 +283,7 @@ function CategoryCard({
               className="btn btn-primary relative overflow-hidden"
             >
               <span className="relative z-10">REVELAR GANADOR</span>
-              <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent [animation:sweep-shine_2.6s_ease-in-out_infinite]" />
+              <span className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent [animation:sweep-shine_2.6s_ease-in-out_1]" />
             </button>
           ) : (
             <span className="label border border-line px-3 py-2">Sin votos</span>
@@ -433,13 +437,7 @@ export default function WinnersView({ categories, highlights }: WinnersViewProps
         ease: "power3.out"
       });
 
-      gsap.to(".gala-title", {
-        "--rgb-split": "3px",
-        duration: 1.6,
-        yoyo: true,
-        repeat: -1,
-        ease: "sine.inOut"
-      });
+      gsap.set(".gala-title", { "--rgb-split": "2px" });
 
       // Subtítulo con efecto decoder.
       const subtitle = rootRef.current.querySelector<HTMLElement>(

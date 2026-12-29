@@ -10,6 +10,53 @@ export function prefersReducedMotion() {
   );
 }
 
+let fxSuspended = 0;
+/** Animaciones GSAP decorativas e infinitas (rayos, trofeo flotante, etc.). */
+const decorTweens = new Set<gsap.core.Animation>();
+
+/**
+ * Registra una animación decorativa infinita para que se pause mientras haya
+ * un overlay a pantalla completa tapándola (ver suspendBackgroundFx).
+ */
+export function decor<T extends gsap.core.Animation>(tween: T): T {
+  decorTweens.add(tween);
+  if (fxSuspended > 0) tween.pause();
+  return tween;
+}
+
+function setDecorPaused(paused: boolean) {
+  decorTweens.forEach((tw) => {
+    if (!tw.parent) {
+      decorTweens.delete(tw); // ya fue destruida (revert de useGSAP)
+      return;
+    }
+    tw.paused(paused);
+  });
+}
+
+/**
+ * Suspende grano, scanlines y animaciones de fondo (clase `clip-open` en
+ * globals.css) mientras haya un overlay a pantalla completa: la revelación de
+ * ganadores o un clip. Lleva cuenta, así que pueden solaparse. Devuelve la
+ * función que lo libera.
+ */
+export function suspendBackgroundFx(): () => void {
+  if (typeof document === "undefined") return () => {};
+  fxSuspended++;
+  document.documentElement.classList.add("clip-open");
+  if (fxSuspended === 1) setDecorPaused(true);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    fxSuspended = Math.max(0, fxSuspended - 1);
+    if (fxSuspended === 0) {
+      document.documentElement.classList.remove("clip-open");
+      setDecorPaused(false);
+    }
+  };
+}
+
 const GLYPHS = "▚▞▛▜▙▟█▓▒░01@#$%&*+=<>/\\|";
 const randGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 

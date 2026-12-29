@@ -82,11 +82,11 @@
   z-index: 100;
 }
 
+/* Estático y sin mix-blend-mode: un grano animado con blend obliga a mezclar
+   toda la pantalla en cada fotograma (26 fps en equipos sin GPU potente). */
 .screen-grain {
-  opacity: 0.07;
-  mix-blend-mode: overlay;
+  opacity: 0.05;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  animation: grain-shift 0.8s steps(4, end) infinite;
 }
 
 .screen-lines {
@@ -823,6 +823,8 @@
 /* --------------------------------------------------------------------------
    Fondo ambiental (AmbientBackground): sustituye al video de 25 MB
    -------------------------------------------------------------------------- */
+/* Resplandores estáticos: animar capas de 90vmax obliga a recomponerlas en
+   cada fotograma (caro sin GPU potente). */
 .ambient-glow {
   position: absolute;
   width: 90vmax;
@@ -835,14 +837,12 @@
   top: -55vmax;
   left: -30vmax;
   background: radial-gradient(circle, rgba(255, 79, 163, 0.28), transparent 62%);
-  animation: ambient-drift-a 38s ease-in-out infinite alternate;
 }
 
 .ambient-glow--cyan {
   bottom: -60vmax;
   right: -35vmax;
   background: radial-gradient(circle, rgba(90, 200, 255, 0.16), transparent 62%);
-  animation: ambient-drift-b 46s ease-in-out infinite alternate;
 }
 
 /* Rejilla de horizonte: solo en la mitad inferior, desvanecida hacia arriba */
@@ -858,7 +858,6 @@
   opacity: 0.7;
   mask-image: linear-gradient(to bottom, transparent, black 55%);
   -webkit-mask-image: linear-gradient(to bottom, transparent, black 55%);
-  animation: ambient-grid 5s linear infinite;
 }
 
 @keyframes ambient-drift-a {
@@ -907,4 +906,10 @@
 
 .clip-open header {
   backdrop-filter: none;
+}
+
+/* Las tarjetas ya reveladas (brillos y pulsos infinitos) quedan detrás del
+   overlay: se pausan. El overlay va en un portal, fuera de <main>. */
+.clip-open main * {
+  animation-play-state: paused !important;
 }

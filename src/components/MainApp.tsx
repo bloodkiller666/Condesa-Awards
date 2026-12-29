@@ -125,7 +125,7 @@ export default function MainApp({
 
       <header
         ref={headerRef}
-        className="sticky top-0 z-30 border-b border-line bg-ink/80 backdrop-blur-md"
+        className="sticky top-0 z-30 border-b border-line bg-ink/95"
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">
@@ -215,7 +215,7 @@ export default function MainApp({
         </div>
       </main>
 
-      <footer className="relative z-10 border-t border-line bg-ink/70 backdrop-blur-sm">
+      <footer className="relative z-10 border-t border-line bg-ink/90">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-8 text-center sm:flex-row sm:text-left">
           <div className="flex items-center gap-3">
             <PixelTrophy size={18} className="text-gold" />

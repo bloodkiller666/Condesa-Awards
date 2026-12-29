@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { gsap, SplitText, useGSAP } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/fx";
+import { prefersReducedMotion, suspendBackgroundFx } from "@/lib/fx";
 import { CloseIcon, PixelTrophy } from "@/components/ui/Icons";
 import type { CategoryResult, ClipModalMode, Nominee } from "@/types";
 
@@ -80,11 +80,11 @@ export default function ClipModal({
     // Suspende grano, scanlines y animaciones de fondo mientras el clip se
     // reproduce (ver `.clip-open` en globals.css): en equipos modestos
     // competían con el video y lo dejaban a ~15 fps.
-    document.documentElement.classList.add("clip-open");
+    const releaseFx = suspendBackgroundFx();
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
-      document.documentElement.classList.remove("clip-open");
+      releaseFx();
     };
   }, [nominee]);
 
