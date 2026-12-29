@@ -9,6 +9,7 @@ import WinnersView from "@/components/WinnersView";
 import AuthButton from "@/components/AuthButton";
 import AuthModal from "@/components/AuthModal";
 import AlreadyVotedView from "@/components/AlreadyVotedView";
+import ResultsPendingView from "@/components/ResultsPendingView";
 import AmbientBackground from "@/components/AmbientBackground";
 import { CheckIcon, PixelTrophy } from "@/components/ui/Icons";
 import { gsap, useGSAP } from "@/lib/gsap";
@@ -21,6 +22,10 @@ interface MainAppProps {
   results: CategoryWithResult[];
   userVotes: Record<string, string>;
   votingOpen: boolean;
+  /** Votación cerrada y ganadores visibles para quien mira (presentador o ya públicos). */
+  winnersVisible: boolean;
+  /** Este navegador está en modo presentador. */
+  presenter: boolean;
   user: User | null;
   userHasVoted: boolean;
   highlights: Highlight[];
@@ -31,6 +36,8 @@ export default function MainApp({
   results,
   userVotes,
   votingOpen,
+  winnersVisible,
+  presenter,
   user,
   userHasVoted,
   highlights
@@ -142,7 +149,18 @@ export default function MainApp({
               </div>
             </div>
           </div>
-          <AuthButton user={user} onLoginClick={handleLoginClick} />
+          <div className="flex items-center gap-3">
+            {presenter && (
+              <a
+                href="/presentador?salir=1"
+                title="Salir del modo presentador"
+                className="hidden border border-gold/60 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-gold hover:bg-gold/10 sm:inline-block"
+              >
+                Modo presentador
+              </a>
+            )}
+            <AuthButton user={user} onLoginClick={handleLoginClick} />
+          </div>
         </div>
         <div className="h-px w-full bg-gradient-to-r from-transparent via-pink/50 to-transparent" />
       </header>
@@ -172,9 +190,14 @@ export default function MainApp({
               <span className="ml-1 animate-blink text-pink-400">▌</span>
             </div>
           ) : (
-            // Votación cerrada => ganadores SIEMPRE (aunque el usuario ya haya votado).
+            // Votación cerrada => ganadores (aunque el usuario ya haya votado),
+            // pero solo si ya son visibles; si no, pantalla de espera.
             !votingOpen ? (
-              <WinnersView categories={results} highlights={highlights} />
+              winnersVisible ? (
+                <WinnersView categories={results} highlights={highlights} />
+              ) : (
+                <ResultsPendingView />
+              )
             ) : hasVoted ? (
               <AlreadyVotedView />
             ) : showAuthView ? (

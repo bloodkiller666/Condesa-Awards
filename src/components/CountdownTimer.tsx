@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/fx";
 
-const REVEAL_DATE = new Date("2026-12-31T23:59:59").getTime();
+const REVEAL_DATE = new Date("2027-01-31T23:59:59").getTime();
 
 interface TimeLeft {
   days: number;
