@@ -278,6 +278,8 @@ export default function HeroIntro({ onEnter, onExited }: HeroIntroProps) {
   const handleEnter = () => {
     if (entering.current) return;
     entering.current = true;
+    // Durante el zoom de salida se apagan sombras, filtros y brillos (ver .intro-entering).
+    root.current?.classList.add("intro-entering");
     setEntering(true);
     sfx.current?.whoosh();
     sfx.current?.stopHum(1.4);
@@ -319,18 +321,16 @@ export default function HeroIntro({ onEnter, onExited }: HeroIntroProps) {
 
     r.style.overflow = "hidden";
     gsap.set(sceneEl, { transformOrigin: `${cx}px ${cy}px` });
-    // Valor inicial explícito: GSAP interpola mal los filtros desde "none".
-    gsap.set(sc, { filter: "brightness(1) saturate(1)" });
+    // El zoom corre sobre su propia capa: no se repinta toda la TV en cada fotograma.
+    sceneEl.style.willChange = "transform";
+
+    // La luz de la TV queda fija e intensa durante el zoom: cambiarla en cada
+    // paso obliga a repintar toda la escena escalada.
+    gsap.killTweensOf(r);
+    gsap.set(r, { "--gr": 255, "--gg": 140, "--gb": 200, "--glow-i": 0.9 });
 
     const tl = gsap.timeline();
     tl.to(sceneEl, { scale: zoom, x: dx, y: dy, duration: 1.7, ease: "power3.inOut" }, 0)
-      // La luz de la TV se vuelve cada vez más intensa.
-      .to(
-        r,
-        { "--gr": 255, "--gg": 125, "--gb": 195, "--glow-i": 1, duration: 1.4, ease: "power2.in", overwrite: "auto" },
-        0
-      )
-      .to(sc, { filter: "brightness(1.5) saturate(1.3)", duration: 1.1, ease: "power2.in" }, 0.55)
       // Atraviesa el cristal: fogonazo, la app monta debajo y la intro se disuelve.
       .to(".enter-flash", { opacity: 1, duration: 0.2, ease: "power1.in" }, 1.45)
       .call(() => sfx.current?.zap(), [], 1.45)
@@ -441,7 +441,9 @@ export default function HeroIntro({ onEnter, onExited }: HeroIntroProps) {
         "--gb": rgb[2],
         "--glow-i": i,
         duration: reduced ? 0 : d,
-        ease,
+        // En escalones (~8 Hz): animar variables CSS en la raíz recalcula el
+        // estilo de toda la intro en cada cambio; así son 5 veces menos.
+        ease: reduced ? ease : `steps(${Math.max(1, Math.round(d * 8))})`,
         overwrite: "auto"
       });
 
@@ -453,13 +455,8 @@ export default function HeroIntro({ onEnter, onExited }: HeroIntroProps) {
         let call: gsap.core.Tween | undefined;
         const flick = () => {
           if (!alive) return;
-          gsap.to(r, {
-            "--glow-i": 0.08 + Math.random() * 0.26,
-            duration: 0.05 + Math.random() * 0.1,
-            ease: "none",
-            overwrite: "auto"
-          });
-          call = gsap.delayedCall(0.06 + Math.random() * 0.14, flick);
+          gsap.set(r, { "--glow-i": 0.08 + Math.random() * 0.26 });
+          call = gsap.delayedCall(0.18 + Math.random() * 0.25, flick);
         };
         call = gsap.delayedCall(0.4, flick);
         kills.push(() => {
@@ -493,7 +490,7 @@ export default function HeroIntro({ onEnter, onExited }: HeroIntroProps) {
           duration: 1.8,
           yoyo: true,
           repeat: -1,
-          ease: "sine.inOut",
+          ease: "steps(10)",
           delay: 1.3
         });
         kills.push(() => breathe.kill());

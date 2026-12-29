@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import HeroIntro from "@/components/HeroIntro";
@@ -88,6 +88,14 @@ export default function MainApp({
     }
   }, [searchParams, router, userHasVoted]);
 
+  // Mientras la intro cubre la pantalla, la app de debajo no necesita animarse
+  // (ver .intro-active en globals.css).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("intro-active", showIntro);
+    return () => root.classList.remove("intro-active");
+  }, [showIntro]);
+
   // Auto-hide login success banner after 1.5s
   useEffect(() => {
     if (showLoginSuccess) {
@@ -101,7 +109,9 @@ export default function MainApp({
   // El wizard de intro (HeroIntro) maneja su propio TermsModal; al aceptar
   // los términos el usuario "entra" y desaparecen AMBOS (no hay clonado).
   const handleIntroComplete = () => {
-    setIntroSeen(true);
+    // Transición: React reparte el montaje de la votación en trozos en vez de
+    // bloquear un fotograma entero justo bajo el fogonazo de la intro.
+    startTransition(() => setIntroSeen(true));
     localStorage.setItem("condesa_intro_seen", "true");
   };
 

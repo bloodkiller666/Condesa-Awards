@@ -71,9 +71,16 @@ export default function VotingWizard({
   const isFirst = current === 0;
   const isLast = current === total - 1;
 
+  // Si el asistente se monta mientras la intro se disuelve encima, esa disolución
+  // ya es la entrada: se omiten las cascadas (coinciden con el momento más caro).
+  const mountedUnderIntro = useRef(
+    typeof document !== "undefined" && document.documentElement.classList.contains("intro-active")
+  );
+
   // Entrada de la página (una sola vez).
   useGSAP(
     () => {
+      if (mountedUnderIntro.current) return;
       gsap
         .timeline({ defaults: { ease: "power3.out" } })
         .from(".vw-head > *", { opacity: 0, y: 22, duration: 0.55, stagger: 0.09 })
@@ -88,6 +95,11 @@ export default function VotingWizard({
     () => {
       const stage = stageRef.current;
       if (!stage) return;
+      if (mountedUnderIntro.current) {
+        mountedUnderIntro.current = false; // solo la primera categoría
+        busyRef.current = false;
+        return;
+      }
       const fromX = dir === "next" ? 70 : -70;
       gsap.fromTo(
         stage,

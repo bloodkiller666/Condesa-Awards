@@ -32,7 +32,7 @@ const HandPointer = forwardRef<SVGSVGElement>(function HandPointer(_, ref) {
       viewBox={`0 0 ${VIEWBOX.w} ${VIEWBOX.h}`}
       width={HAND_WIDTH}
       height={VIEWBOX.h * SCALE}
-      className="pointer-events-none fixed left-0 top-0 z-[55] overflow-visible opacity-0 drop-shadow-[0_14px_14px_rgba(0,0,0,0.55)]"
+      className="pointer-events-none fixed left-0 top-0 z-[55] overflow-visible opacity-0 will-change-transform drop-shadow-[0_14px_14px_rgba(0,0,0,0.55)]"
       style={{ transformOrigin: `${HAND_TIP.x}px ${HAND_TIP.y}px` }}
     >
       <g stroke={OUTLINE} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round">

@@ -49,21 +49,8 @@ export default function TitleScreen({ onEnter, settled = false }: TitleScreenPro
     () => {
       const reduced = prefersReducedMotion();
 
-      // Suelo en perspectiva avanzando + parpadeo de estrellas.
-      gsap.to(".title-floor", {
-        backgroundPosition: "0px 176px",
-        duration: 3.2,
-        repeat: -1,
-        ease: "none"
-      });
-      if (!reduced) {
-        gsap.to(".title-star", {
-          opacity: 0.15,
-          duration: 1.2,
-          stagger: { each: 0.18, repeat: -1, yoyo: true },
-          ease: "sine.inOut"
-        });
-      }
+      // Suelo y estrellas fijos: animar background-position y decenas de
+      // opacidades en bucle repinta la escena en cada fotograma.
 
       if (reduced) return;
 
